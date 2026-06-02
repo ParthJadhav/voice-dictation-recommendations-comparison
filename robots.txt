@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://parthjadhav.github.io/voice-dictation-recommendations-comparison/sitemap.xml
