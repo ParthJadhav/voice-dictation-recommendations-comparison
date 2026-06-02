@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open-source voice dictation recommendations from Parth Jadhav's X thread</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --ink: #18202f;
+      --muted: #5c6574;
+      --line: #d9dde7;
+      --strong: #0f5e67;
+      --yes: #0f766e;
+      --yes-bg: #e3f5f1;
+      --no: #9f1239;
+      --no-bg: #fde8ee;
+      --partial: #8a5a00;
+      --partial-bg: #fff4d5;
+      --unknown: #596273;
+      --unknown-bg: #edf0f5;
+      --planned: #5c4a9a;
+      --planned-bg: #eeeafd;
+      --shadow: 0 18px 42px rgba(34, 45, 70, 0.10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    a { color: var(--strong); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    header {
+      background: linear-gradient(135deg, #f4fbfa 0%, #ffffff 58%, #f8f3ea 100%);
+      border-bottom: 1px solid var(--line);
+      padding: 44px clamp(18px, 4vw, 56px) 30px;
+    }
+    .hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.6fr);
+      gap: 28px;
+      align-items: end;
+    }
+    h1 {
+      margin: 0 0 14px;
+      max-width: 920px;
+      font-size: clamp(2.1rem, 4vw, 4.5rem);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      margin: 0;
+      max-width: 780px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.78);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 86px;
+    }
+    .stat b { display: block; font-size: 1.7rem; line-height: 1; }
+    .stat span { display: block; margin-top: 6px; color: var(--muted); font-size: 0.86rem; }
+    nav {
+      max-width: 1180px;
+      margin: 22px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 28px clamp(18px, 4vw, 56px) 56px; }
+    section { margin: 34px 0; }
+    h2 { margin: 0 0 12px; font-size: 1.55rem; letter-spacing: 0; }
+    h3 { margin: 0; font-size: 1.05rem; letter-spacing: 0; }
+    .note {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--strong);
+      border-radius: 8px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .legend { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 18px; }
+    .legend span, .pill-row span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.82rem;
+      border: 1px solid var(--line);
+      background: #fff;
+      white-space: nowrap;
+    }
+    .legend .yes { background: var(--yes-bg); color: var(--yes); border-color: #a8d9d0; }
+    .legend .no { background: var(--no-bg); color: var(--no); border-color: #f4b8c7; }
+    .legend .partial { background: var(--partial-bg); color: var(--partial); border-color: #efd286; }
+    .legend .unknown { background: var(--unknown-bg); color: var(--unknown); border-color: #d1d6df; }
+    .legend .planned { background: var(--planned-bg); color: var(--planned); border-color: #d2c8fa; }
+    .table-shell {
+      width: 100%;
+      overflow: auto;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 1180px; }
+    th, td {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 11px;
+      vertical-align: top;
+      font-size: 0.9rem;
+    }
+    th:last-child, td:last-child { border-right: 0; }
+    tr:last-child td, tr:last-child th { border-bottom: 0; }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f5f7fb;
+      text-align: left;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .matrix td { text-align: center; min-width: 96px; }
+    .feature {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: #fff;
+      width: 260px;
+      min-width: 260px;
+      box-shadow: 1px 0 0 var(--line);
+    }
+    thead .feature { z-index: 3; background: #f5f7fb; }
+    .feature span { display: block; font-weight: 750; }
+    .feature small { display: block; color: var(--muted); font-weight: 450; margin-top: 3px; white-space: normal; }
+    td span {
+      display: inline-flex;
+      min-width: 72px;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    td.yes span { color: var(--yes); background: var(--yes-bg); }
+    td.no span { color: var(--no); background: var(--no-bg); }
+    td.partial span { color: var(--partial); background: var(--partial-bg); }
+    td.unknown span { color: var(--unknown); background: var(--unknown-bg); }
+    td.planned span { color: var(--planned); background: var(--planned-bg); }
+    .compact table { min-width: 980px; }
+    .compact td:first-child span {
+      display: block;
+      min-width: 0;
+      justify-content: flex-start;
+      padding: 0;
+      margin-top: 3px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.82rem;
+    }
+    .source-list a, .sources a { margin-right: 8px; white-space: nowrap; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card, .mini {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .kind, .meta { color: var(--muted); margin: 3px 0 0; font-size: 0.9rem; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .pill-row span a { text-decoration: none; }
+    details {
+      margin-top: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 9px;
+    }
+    summary { cursor: pointer; color: var(--strong); font-weight: 700; }
+    details ul { margin: 9px 0 8px 18px; padding: 0; }
+    details li { margin: 5px 0; }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      padding: 20px clamp(18px, 4vw, 56px) 36px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .cards, .mini-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      main { padding-top: 20px; }
+    }
+    @media (max-width: 560px) {
+      header { padding-top: 30px; }
+      .stats { grid-template-columns: 1fr; }
+      .feature { width: 210px; min-width: 210px; }
+      table { min-width: 980px; }
+      .card-head { display: block; }
+      .pill-row { justify-content: flex-start; margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hero">
+      <div>
+        <h1>Open-source voice dictation recommendations from the X thread</h1>
+        <p class="subtitle">A detailed pass over the replies to Parth Jadhav's question about open-source alternatives to Wispr Flow, with source links, repo evidence, and a feature-by-feature comparison matrix.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>97</b><span>X records captured after expanding replies and probable spam</span></div>
+        <div class="stat"><b>29</b><span>products and reference options compared</span></div>
+        <div class="stat"><b>23</b><span>public repositories inspected or cloned</span></div>
+        <div class="stat"><b>24</b><span>features and capabilities checked</span></div>
+      </div>
+    </div>
+    <nav>
+      <a href="#method">Method</a>
+      <a href="#recommendations">Recommendation links</a>
+      <a href="#matrix">Feature matrix</a>
+      <a href="#product-notes">Product notes</a>
+      <a href="#additional">Additional mentions</a>
+    </nav>
+  </header>
+  <main>
+    <section id="method">
+      <h2>Method</h2>
+      <div class="note">
+        <p>I captured the X thread in Chrome, expanded hidden reply pockets and probable-spam replies, resolved the shortened links, cloned the public repositories I could identify, read the READMEs, and searched code where the README did not expose enough feature detail. The table below uses <strong>Yes</strong>, <strong>No</strong>, <strong>Partial</strong>, <strong>Planned</strong>, and <strong>Unknown</strong>; strict yes/no would overstate several closed-source or sparsely documented products.</p>
+        <p>Notable code dives: Handy for post-processing providers, custom words, history, and translation settings; Freestyle for local Whisper, local LLM, dictionary, context, and history; Amical for paste helpers, shortcuts, selection context, and planned MCP/meeting features.</p>
+      </div>
+    </section>
+
+    <section id="recommendations">
+      <h2>All recommendations and source links</h2>
+      
+    <div class="table-shell compact">
+      <table>
+        <thead><tr><th>Recommendation</th><th>Links</th><th>Repo metadata</th><th>X comments</th></tr></thead>
+        <tbody>
+            <tr>
+              <td><strong>Handy</strong><span>Open-source cross-platform dictation</span></td>
+              <td><a href="https://handy.computer/" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/cjpais/Handy" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>22,814 stars · MIT License · latest v0.8.3 (2026-04-28)</td>
+              <td class="source-list"><a href="https://x.com/abhishk_084/status/2061012782926221581" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/kalyandechiraju/status/2061050518454391030" target="_blank" rel="noopener noreferrer">source 2</a> <a href="https://x.com/dh1yaan/status/2061061923148382566" target="_blank" rel="noopener noreferrer">source 3</a> <a href="https://x.com/Itsdotdev/status/2061068647880179786" target="_blank" rel="noopener noreferrer">source 4</a> <a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 5</a> <a href="https://x.com/bargava/status/2061079812882715029" target="_blank" rel="noopener noreferrer">source 6</a> <a href="https://x.com/STUD_MAN_X/status/2061080659880514003" target="_blank" rel="noopener noreferrer">source 7</a> <a href="https://x.com/cj_pais/status/2061082453666893874" target="_blank" rel="noopener noreferrer">source 8</a> <a href="https://x.com/MRDulaX/status/2061088081868886018" target="_blank" rel="noopener noreferrer">source 9</a> <a href="https://x.com/rockhunter_0/status/2061096889983046003" target="_blank" rel="noopener noreferrer">source 10</a> <a href="https://x.com/brajeshwar/status/2061103561673711666" target="_blank" rel="noopener noreferrer">source 11</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>VoiceInk</strong><span>Native macOS dictation</span></td>
+              <td><a href="https://tryvoiceink.com" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/Beingpax/VoiceInk" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>5,141 stars · Other · latest v1.79 (2026-05-23)</td>
+              <td class="source-list"><a href="https://x.com/Abejith/status/2061044116893622524" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/darin_gordon/status/2061070558528205151" target="_blank" rel="noopener noreferrer">source 2</a> <a href="https://x.com/ElliottMcNary/status/2061071530704986260" target="_blank" rel="noopener noreferrer">source 3</a> <a href="https://x.com/jaypatel/status/2061084293401600059" target="_blank" rel="noopener noreferrer">source 4</a> <a href="https://x.com/AnonymousQuant/status/2061093102555697339" target="_blank" rel="noopener noreferrer">source 5</a> <a href="https://x.com/tejadhith/status/2061097899887636802" target="_blank" rel="noopener noreferrer">source 6</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Muesli</strong><span>Local-first macOS dictation and meetings</span></td>
+              <td><a href="https://muesli.works/" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/Muesli-HQ/muesli" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>537 stars · MIT License · latest v0.6.9 (2026-05-27)</td>
+              <td class="source-list"><a href="https://x.com/os7borne/status/2061056655803269550" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/dariosamuday/status/2061073901531369632" target="_blank" rel="noopener noreferrer">source 2</a> <a href="https://x.com/ParthJadhav8/status/2061074428466016465" target="_blank" rel="noopener noreferrer">source 3</a> <a href="https://x.com/anirudhamudan/status/2061089560491430397" target="_blank" rel="noopener noreferrer">source 4</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>OpenWhispr</strong><span>Cross-platform dictation and AI notes</span></td>
+              <td><a href="https://openwhispr.com/" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/OpenWhispr/openwhispr" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>3,472 stars · MIT License · latest v1.7.2 (2026-05-20)</td>
+              <td class="source-list"><a href="https://x.com/uzairansar/status/2061069339395052033" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/jacob_posel/status/2061081537387377143" target="_blank" rel="noopener noreferrer">source 2</a> <a href="https://x.com/TnvMadhav/status/2061084375379554477" target="_blank" rel="noopener noreferrer">source 3</a> <a href="https://x.com/yehooshu1/status/2061087331562770860" target="_blank" rel="noopener noreferrer">source 4</a> <a href="https://x.com/Maximilian_A_W/status/2061088123585523840" target="_blank" rel="noopener noreferrer">source 5</a> <a href="https://x.com/0xSero/status/2061100175884485003" target="_blank" rel="noopener noreferrer">source 6</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>thinkur</strong><span>macOS dictation and meeting transcripts</span></td>
+              <td><a href="https://thinkur.app/" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/jyoutir/thinkur" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>19 stars · MIT License</td>
+              <td class="source-list"><a href="https://x.com/WinterCawfie/status/2061003430366224600" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Freestyle Voice</strong><span>Source-available local-first dictation</span></td>
+              <td><a href="https://freestylevoice.com/" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/freestyle-voice/freestyle" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>126 stars · MIT License · latest 0.0.10 (2026-05-31)</td>
+              <td class="source-list"><a href="https://x.com/shikhr_/status/2061068133805564282" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/FreestyleVoice/status/2061106497007006176" target="_blank" rel="noopener noreferrer">source 2</a> <a href="https://x.com/ParthJadhav8/status/2061108116209754514" target="_blank" rel="noopener noreferrer">source 3</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Amical</strong><span>Local-first dictation and note-taking</span></td>
+              <td><a href="https://amical.ai/" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/amicalhq/amical" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>1,292 stars · MIT License · latest v1.7.1 (2026-05-26)</td>
+              <td class="source-list"><a href="https://x.com/shivamdwn/status/2061073175757414491" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>MacParakeet</strong><span>Apple Silicon Parakeet dictation and transcription</span></td>
+              <td><a href="https://macparakeet.com" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/moona3k/macparakeet" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>285 stars · Other · latest v0.6.16 (2026-05-31)</td>
+              <td class="source-list"><a href="https://x.com/krunkosaurus/status/2061063552899887152" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>FluidVoice</strong><span>macOS dictation with command mode</span></td>
+              <td><a href="https://github.com/altic-dev/FluidVoice" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/altic-dev/FluidVoice" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>2,269 stars · GNU General Public License v3.0 · latest v1.5.14 (2026-05-29)</td>
+              <td class="source-list"><a href="https://x.com/gkeaton23/status/2061096055454752837" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>OpenLess</strong><span>macOS and Windows voice input</span></td>
+              <td><a href="https://github.com/Open-Less/openless" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/Open-Less/openless" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>1,931 stars · MIT License · latest v1.3.4-tauri (2026-05-22)</td>
+              <td class="source-list"><a href="https://x.com/feitian124/status/2061075098086658282" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Typeflux</strong><span>macOS local-first dictation and Ask Anything</span></td>
+              <td><a href="https://github.com/mylxsw/typeflux" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/mylxsw/typeflux" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>271 stars · GNU Affero General Public License v3.0</td>
+              <td class="source-list"><a href="https://x.com/feitian124/status/2061075098086658282" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>type4me</strong><span>macOS voice input with many providers</span></td>
+              <td><a href="https://github.com/joewongjc/type4me" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/joewongjc/type4me" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>1,226 stars · MIT License · latest v1.9.3 (2026-04-26)</td>
+              <td class="source-list"><a href="https://x.com/feitian124/status/2061075098086658282" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>input0</strong><span>macOS voice input</span></td>
+              <td><a href="https://input0.com" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/10xChengTu/input0" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>266 stars · Other · latest v0.6.1 (2026-05-28)</td>
+              <td class="source-list"><a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Speed of Sound</strong><span>Linux desktop voice typing</span></td>
+              <td><a href="https://github.com/zugaldia/speedofsound" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/zugaldia/speedofsound" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>144 stars · MIT License · latest v0.14.0 (2026-05-09)</td>
+              <td class="source-list"><a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>MoFA-IME</strong><span>macOS local voice input method</span></td>
+              <td><a href="https://github.com/BH3GEI/MoFA-IME" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/BH3GEI/MoFA-IME" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>4 stars · Apache License 2.0 · latest 0.3.0 (2026-02-23)</td>
+              <td class="source-list"><a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>VOICE2TYPE</strong><span>Windows tray voice input</span></td>
+              <td><a href="https://github.com/guchang233/VOICE2TYPE" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/guchang233/VOICE2TYPE" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>38 stars · MIT License · latest v0.0.51-the-last-pure-vision (2026-05-26)</td>
+              <td class="source-list"><a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Whisp</strong><span>macOS local Kyutai dictation</span></td>
+              <td><a href="https://github.com/ahtavarasmus/whisp" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/ahtavarasmus/whisp" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>0 stars</td>
+              <td class="source-list"><a href="https://x.com/ahtavarasm_us/status/2061084734717878495" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>whispy</strong><span>Serverless Groq dictation</span></td>
+              <td><a href="https://github.com/vivekupasani/whispy" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/vivekupasani/whispy" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>2 stars</td>
+              <td class="source-list"><a href="https://x.com/v1vekupasani/status/2060997000175480910" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Invoke</strong><span>Voice command layer</span></td>
+              <td><a href="https://invoke.maazx.dev/" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/somewherelostt/Invoke" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>3 stars</td>
+              <td class="source-list"><a href="https://x.com/Maaztwts/status/2061054284280783036" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>TMSpeech</strong><span>Windows real-time subtitles</span></td>
+              <td><a href="https://github.com/jxlpzqc/TMSpeech" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/jxlpzqc/TMSpeech" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>1,332 stars · MIT License · latest v0.4.3 (2025-12-15)</td>
+              <td class="source-list"><a href="https://x.com/feitian124/status/2061075098086658282" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>BreezeApp</strong><span>Mobile offline AI app</span></td>
+              <td><a href="https://github.com/mtkresearch/BreezeApp" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/mtkresearch/BreezeApp" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>221 stars · Apache License 2.0 · latest v2.0.0 (2025-08-05)</td>
+              <td class="source-list"><a href="https://x.com/feitian124/status/2061075098086658282" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Speech-to-clipboard</strong><span>Linux speech-to-clipboard script</span></td>
+              <td><a href="https://github.com/Bersek882/Speech-to-clipboard" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/Bersek882/Speech-to-clipboard" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>0 stars · MIT License</td>
+              <td class="source-list"><a href="https://x.com/The_Real_Bersek/status/2061104543480336385" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Shuo</strong><span>Closed app, public website repo</span></td>
+              <td><a href="https://github.com/shuo-us/shuo-website" target="_blank" rel="noopener noreferrer">site/docs</a> <br><a href="https://github.com/shuo-us/shuo-website" target="_blank" rel="noopener noreferrer">repository</a></td>
+              <td>0 stars · Apache License 2.0</td>
+              <td class="source-list"><a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Walkie</strong><span>Closed-source desktop speech-to-text</span></td>
+              <td><a href="https://walkie.b150.ai/" target="_blank" rel="noopener noreferrer">site/docs</a> </td>
+              <td>No public repo metadata</td>
+              <td class="source-list"><a href="https://x.com/theplebian456/status/2061087841367494934" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Voibe</strong><span>Closed-source macOS voice input</span></td>
+              <td><a href="https://www.getvoibe.com/" target="_blank" rel="noopener noreferrer">site/docs</a> </td>
+              <td>No public repo metadata</td>
+              <td class="source-list"><a href="https://x.com/ayushtweetshere/status/2061076304410317223" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Superwhisper</strong><span>Closed-source macOS/iOS dictation</span></td>
+              <td><a href="https://superwhisper.com/docs/get-started/introduction" target="_blank" rel="noopener noreferrer">site/docs</a> </td>
+              <td>No public repo metadata</td>
+              <td class="source-list"><a href="https://x.com/ignacio_ape/status/2061064316267233695" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Typeless</strong><span>Closed-source voice typing product</span></td>
+              <td><a href="https://www.typeless.com/" target="_blank" rel="noopener noreferrer">site/docs</a> </td>
+              <td>No public repo metadata</td>
+              <td class="source-list"><a href="https://x.com/GetAskClaw/status/2061078531497742443" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/yxinyu715/status/2061082260078792847" target="_blank" rel="noopener noreferrer">source 2</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>Raycast Dictation</strong><span>Feature inside Raycast</span></td>
+              <td><a href="https://www.raycast.com/core-features/ai" target="_blank" rel="noopener noreferrer">site/docs</a> </td>
+              <td>No public repo metadata</td>
+              <td class="source-list"><a href="https://x.com/Neutrinopq/status/2061098279673421893" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            
+            <tr>
+              <td><strong>macOS Voice Control</strong><span>Built-in OS accessibility feature</span></td>
+              <td><a href="https://support.apple.com/guide/mac-help/use-voice-control-mh40719/mac" target="_blank" rel="noopener noreferrer">site/docs</a> </td>
+              <td>No public repo metadata</td>
+              <td class="source-list"><a href="https://x.com/erfahrung/status/2061103529444749775" target="_blank" rel="noopener noreferrer">source 1</a></td>
+            </tr>
+            </tbody>
+      </table>
+    </div>
+    
+    </section>
+
+    <section id="matrix">
+      <h2>Feature and capability matrix</h2>
+      <div class="legend">
+        <span class="yes">Yes</span>
+        <span class="no">No</span>
+        <span class="partial">Partial</span>
+        <span class="planned">Planned</span>
+        <span class="unknown">Unknown</span>
+      </div>
+      
+    <div class="table-shell">
+      <table class="matrix">
+        <thead>
+          <tr><th class="feature top">Feature / capability</th><th>Handy</th><th>VoiceInk</th><th>Muesli</th><th>OpenWhispr</th><th>thinkur</th><th>Freestyle Voice</th><th>Amical</th><th>MacParakeet</th><th>FluidVoice</th><th>OpenLess</th><th>Typeflux</th><th>type4me</th><th>input0</th><th>Speed of Sound</th><th>MoFA-IME</th><th>VOICE2TYPE</th><th>Whisp</th><th>whispy</th><th>Invoke</th><th>TMSpeech</th><th>BreezeApp</th><th>Speech-to-clipboard</th><th>Shuo</th><th>Walkie</th><th>Voibe</th><th>Superwhisper</th><th>Typeless</th><th>Raycast Dictation</th><th>macOS Voice Control</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <th class="feature"><span>Open or public source</span><small>Public repository and inspectable source. Partial means source-available or unclear license.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>macOS app</span><small>Runs as a desktop dictation or voice app on macOS.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Windows app</span><small>Runs on Windows as a desktop app or tray utility.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Linux app</span><small>Runs on Linux as a desktop app or daemon.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Mobile app</span><small>Android or iOS support was documented.</small></th>
+              <td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>System-wide dictation</span><small>Can enter dictated text into arbitrary apps, not only inside its own transcript view.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Global hotkey or push-to-talk</span><small>Global shortcut, hold-to-talk, toggle recording, or equivalent.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Auto paste or direct insertion</span><small>Automatically inserts text at cursor or uses clipboard/keyboard injection.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Local/offline STT path</span><small>Speech-to-text can run fully on device.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td><td class="partial"><span>Partial</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Cloud or BYOK STT path</span><small>Speech-to-text can use hosted APIs or user-supplied API keys.</small></th>
+              <td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="partial"><span>Partial</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Whisper support</span><small>OpenAI Whisper, whisper.cpp, WhisperKit, Foundry Whisper, or compatible models.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Parakeet support</span><small>NVIDIA Parakeet or Parakeet TDT/V3/V2 support.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Other local STT models</span><small>Examples include Apple Speech, Kyutai, sherpa-onnx, SenseVoice, FunASR, Qwen3-ASR, Cohere local paths.</small></th>
+              <td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="partial"><span>Partial</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>AI cleanup and formatting</span><small>Post-processing, rewrite modes, filler removal, grammar fixes, or style templates.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Custom vocabulary or dictionary</span><small>Hotwords, replacements, snippets, personal vocabulary, or custom words.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="partial"><span>Partial</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td><td class="partial"><span>Partial</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Context-aware output</span><small>Uses active app, selected text, screen content, URL, per-app styles, or task context.</small></th>
+              <td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Transcript history or library</span><small>Stores searchable history, notes, previous transcripts, or session records.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="no"><span>No</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Meeting recording/transcription</span><small>Can record meetings, system audio, or live meeting sessions.</small></th>
+              <td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="planned"><span>Planned</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="unknown"><span>Unknown</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Speaker labels or diarization</span><small>Speaker separation, labels, diarization, or meeting-speaker support.</small></th>
+              <td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="unknown"><span>Unknown</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>File/audio/video import</span><small>Transcribes existing audio/video files, URLs, or YouTube links.</small></th>
+              <td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="unknown"><span>Unknown</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Translation mode</span><small>Built-in translate-to-English or translation workflow.</small></th>
+              <td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="unknown"><span>Unknown</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="partial"><span>Partial</span></td><td class="unknown"><span>Unknown</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Voice commands or agents</span><small>Commands, app actions, command modes, voice assistant, or agent workflows.</small></th>
+              <td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Automation API, CLI, MCP, or plugins</span><small>CLI, MCP, API, Raycast integration, Composio, or similar automation hooks.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="unknown"><span>Unknown</span></td><td class="planned"><span>Planned</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="no"><span>No</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td>
+            </tr>
+            
+            <tr>
+              <th class="feature"><span>Private local-first path</span><small>A documented path with local processing and no required account/cloud for core use.</small></th>
+              <td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="yes"><span>Yes</span></td><td class="yes"><span>Yes</span></td><td class="no"><span>No</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="partial"><span>Partial</span></td><td class="unknown"><span>Unknown</span></td><td class="unknown"><span>Unknown</span></td><td class="partial"><span>Partial</span></td>
+            </tr>
+            </tbody>
+      </table>
+    </div>
+    
+    </section>
+
+    <section id="product-notes">
+      <h2>Detailed product notes</h2>
+      <section><h2>Primary OSS recommendations</h2><div class="cards">
+                <article class="card" id="handy">
+                  <div class="card-head">
+                    <div>
+                      <h3>Handy</h3>
+                      <p class="kind">Open-source cross-platform dictation</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://handy.computer/" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/cjpais/Handy" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>The most repeated recommendation. README positions it as a free offline speech-to-text app for macOS, Windows, and Linux with auto-paste, configurable shortcuts, Whisper and Parakeet models. Code search also showed post-processing providers, custom words, history, translation settings, Raycast integration, and CLI flags.</p>
+                  <p class="meta">22,814 stars · MIT License · latest v0.8.3 (2026-04-28)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: offline operation, auto-paste, global shortcut, Whisper small/medium/turbo/large, Parakeet V3, custom Whisper models, VAD, Raycast, CLI.</li><li>Code: post-process providers include OpenAI, Groq, and custom providers; custom words, history entries, and translation settings are present.</li></ul>
+                    <p class="sources"><a href="https://x.com/abhishk_084/status/2061012782926221581" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/kalyandechiraju/status/2061050518454391030" target="_blank" rel="noopener noreferrer">source 2</a> <a href="https://x.com/dh1yaan/status/2061061923148382566" target="_blank" rel="noopener noreferrer">source 3</a> <a href="https://x.com/Itsdotdev/status/2061068647880179786" target="_blank" rel="noopener noreferrer">source 4</a> <a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 5</a> <a href="https://x.com/bargava/status/2061079812882715029" target="_blank" rel="noopener noreferrer">source 6</a> <a href="https://x.com/STUD_MAN_X/status/2061080659880514003" target="_blank" rel="noopener noreferrer">source 7</a> <a href="https://x.com/cj_pais/status/2061082453666893874" target="_blank" rel="noopener noreferrer">source 8</a> <a href="https://x.com/MRDulaX/status/2061088081868886018" target="_blank" rel="noopener noreferrer">source 9</a> <a href="https://x.com/rockhunter_0/status/2061096889983046003" target="_blank" rel="noopener noreferrer">source 10</a> <a href="https://x.com/brajeshwar/status/2061103561673711666" target="_blank" rel="noopener noreferrer">source 11</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="voiceink">
+                  <div class="card-head">
+                    <div>
+                      <h3>VoiceInk</h3>
+                      <p class="kind">Native macOS dictation</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://tryvoiceink.com" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/Beingpax/VoiceInk" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Native macOS voice-to-text focused on privacy and local AI. It is strong on local transcription, smart modes, personal dictionary, contextual formatting, and screen/app awareness, but is macOS-only.</p>
+                  <p class="meta">5,141 stars · Other · latest v1.79 (2026-05-23)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: 100 percent offline, local AI models, Power Mode app/URL detection, screen-content context, configurable shortcuts, personal dictionary, smart modes, and AI assistant.</li><li>Technology list includes whisper.cpp and FluidAudio/Parakeet.</li></ul>
+                    <p class="sources"><a href="https://x.com/Abejith/status/2061044116893622524" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/darin_gordon/status/2061070558528205151" target="_blank" rel="noopener noreferrer">source 2</a> <a href="https://x.com/ElliottMcNary/status/2061071530704986260" target="_blank" rel="noopener noreferrer">source 3</a> <a href="https://x.com/jaypatel/status/2061084293401600059" target="_blank" rel="noopener noreferrer">source 4</a> <a href="https://x.com/AnonymousQuant/status/2061093102555697339" target="_blank" rel="noopener noreferrer">source 5</a> <a href="https://x.com/tejadhith/status/2061097899887636802" target="_blank" rel="noopener noreferrer">source 6</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="muesli">
+                  <div class="card-head">
+                    <div>
+                      <h3>Muesli</h3>
+                      <p class="kind">Local-first macOS dictation and meetings</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://muesli.works/" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/Muesli-HQ/muesli" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>A rich local-first macOS option that goes beyond dictation into meeting capture, diarization, note generation, calendar context, exports, and model management.</p>
+                  <p class="meta">537 stars · MIT License · latest v0.6.9 (2026-05-27)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: on-device speech-to-text, mic plus system audio meeting recording, VAD chunking, speaker diarization, meeting detection, Google Calendar integration, PDF/Markdown export, templates, filler removal, personal dictionary, configurable hotkeys, CLI.</li><li>Models/providers: Parakeet TDT, Cohere Transcribe, WhisperKit, Qwen3; AI notes via BYOK OpenAI/OpenRouter/ChatGPT OAuth/local Ollama.</li></ul>
+                    <p class="sources"><a href="https://x.com/os7borne/status/2061056655803269550" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/dariosamuday/status/2061073901531369632" target="_blank" rel="noopener noreferrer">source 2</a> <a href="https://x.com/ParthJadhav8/status/2061074428466016465" target="_blank" rel="noopener noreferrer">source 3</a> <a href="https://x.com/anirudhamudan/status/2061089560491430397" target="_blank" rel="noopener noreferrer">source 4</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="openwhispr">
+                  <div class="card-head">
+                    <div>
+                      <h3>OpenWhispr</h3>
+                      <p class="kind">Cross-platform dictation and AI notes</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://openwhispr.com/" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/OpenWhispr/openwhispr" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Cross-platform open-source app aimed at voice-to-text, meetings, AI notes, semantic search, and local/cloud model choice. One of the more feature-complete options on paper.</p>
+                  <p class="meta">3,472 stars · MIT License · latest v1.7.2 (2026-05-20)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README/site: macOS, Windows, Linux; local or cloud; Whisper and Parakeet; speaker diarization; meeting transcription; Google Calendar; notes, semantic search, API/MCP.</li><li>Public releases exist for multiple platforms.</li></ul>
+                    <p class="sources"><a href="https://x.com/uzairansar/status/2061069339395052033" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/jacob_posel/status/2061081537387377143" target="_blank" rel="noopener noreferrer">source 2</a> <a href="https://x.com/TnvMadhav/status/2061084375379554477" target="_blank" rel="noopener noreferrer">source 3</a> <a href="https://x.com/yehooshu1/status/2061087331562770860" target="_blank" rel="noopener noreferrer">source 4</a> <a href="https://x.com/Maximilian_A_W/status/2061088123585523840" target="_blank" rel="noopener noreferrer">source 5</a> <a href="https://x.com/0xSero/status/2061100175884485003" target="_blank" rel="noopener noreferrer">source 6</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="thinkur">
+                  <div class="card-head">
+                    <div>
+                      <h3>thinkur</h3>
+                      <p class="kind">macOS dictation and meeting transcripts</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://thinkur.app/" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/jyoutir/thinkur" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>macOS-only, local-first dictation and meeting recorder. The source comment mentioned local models, but the current README/site primarily describe Apple&#x27;s Speech framework, meeting transcripts, speaker labels, search, MCP, and per-app styles.</p>
+                  <p class="meta">19 stars · MIT License</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README/site: free open-source macOS voice-to-text, dictation plus meeting recording, 100 percent local, Apple Speech framework, speaker labels, searchable transcripts, MCP, smart post-processing, self-correction, per-app styles.</li><li>Constraint: macOS 15+ and Apple Silicon.</li></ul>
+                    <p class="sources"><a href="https://x.com/WinterCawfie/status/2061003430366224600" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="freestyle-voice">
+                  <div class="card-head">
+                    <div>
+                      <h3>Freestyle Voice</h3>
+                      <p class="kind">Source-available local-first dictation</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://freestylevoice.com/" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/freestyle-voice/freestyle" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Local-first dictation for macOS, Windows, and Linux. README emphasizes cloud-provider choice, cleaning, dictionary, contextual correction, and cross-platform releases; code search showed local Whisper support and local LLM config.</p>
+                  <p class="meta">126 stars · MIT License · latest 0.0.10 (2026-05-31)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: hotkey, paste at cursor, providers OpenAI/Groq/Anthropic/Google/Deepgram/ElevenLabs, transcription cleaning, dictionary, contextual correction, macOS/Windows/Linux releases.</li><li>Code search: whisper.cpp download/use, history, dictionary, context-aware dictation, local LLM config.</li></ul>
+                    <p class="sources"><a href="https://x.com/shikhr_/status/2061068133805564282" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/FreestyleVoice/status/2061106497007006176" target="_blank" rel="noopener noreferrer">source 2</a> <a href="https://x.com/ParthJadhav8/status/2061108116209754514" target="_blank" rel="noopener noreferrer">source 3</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="amical">
+                  <div class="card-head">
+                    <div>
+                      <h3>Amical</h3>
+                      <p class="kind">Local-first dictation and note-taking</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://amical.ai/" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/amicalhq/amical" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Open-source AI dictation and note-taking with context-aware dictation, active-app formatting, hotkeys, local models, and a native helper. Meeting transcription and MCP are marked as planned in its own feature table.</p>
+                  <p class="meta">1,292 stars · MIT License · latest v1.7.1 (2026-05-26)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: local-first, Whisper/Ollama, context-aware dictation, active app formatting, extensible hotkeys/voice macros/custom workflows, local/offline models, floating widget.</li><li>README feature table marks MCP and meeting transcription as planned/partial rather than done. Code search showed paste helper, shortcuts, audio mute/restore, and selected-text context.</li></ul>
+                    <p class="sources"><a href="https://x.com/shivamdwn/status/2061073175757414491" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="macparakeet">
+                  <div class="card-head">
+                    <div>
+                      <h3>MacParakeet</h3>
+                      <p class="kind">Apple Silicon Parakeet dictation and transcription</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://macparakeet.com" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/moona3k/macparakeet" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Mac app centered on Parakeet running locally via FluidAudio/ANE. It is unusually broad for transcription input: system dictation, file/URL/YouTube transcription, meeting recording, calendar reminders, text cleanup, replacements, snippets, summaries, chat, and CLI.</p>
+                  <p class="meta">285 stars · Other · latest v0.6.16 (2026-05-31)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: Parakeet TDT on ANE via FluidAudio, system-wide dictation, file/URL/YouTube transcription, meeting recording, calendar reminders/autostart, text cleanup, replacements/snippets, summaries/chat/formatter/transforms.</li><li>Also supports optional WhisperKit; Apple Silicon and macOS 14.2+.</li></ul>
+                    <p class="sources"><a href="https://x.com/krunkosaurus/status/2061063552899887152" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="fluidvoice">
+                  <div class="card-head">
+                    <div>
+                      <h3>FluidVoice</h3>
+                      <p class="kind">macOS dictation with command mode</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/altic-dev/FluidVoice" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/altic-dev/FluidVoice" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Open-source macOS voice-to-text with strong local model support and optional AI enhancement. It has live preview, smart typing into any app, command mode, write mode, and history/stats.</p>
+                  <p class="meta">2,269 stars · GNU General Public License v3.0 · latest v1.5.14 (2026-05-29)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: Parakeet Flash/v3/v2, Cohere Transcribe, Apple Speech, Whisper; live preview; low latency; OpenAI/Groq/custom providers for enhancement; global hotkey; smart typing into any app; menu bar; command mode; write mode.</li><li>macOS 15+, Apple Silicon preferred; Intel supported with Whisper models in later versions.</li></ul>
+                    <p class="sources"><a href="https://x.com/gkeaton23/status/2061096055454752837" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="openless">
+                  <div class="card-head">
+                    <div>
+                      <h3>OpenLess</h3>
+                      <p class="kind">macOS and Windows voice input</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/Open-Less/openless" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/Open-Less/openless" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Open-source voice input for macOS and Windows with hotkey dictation, cursor insertion, AI polishing modes, translation, selection QA, history, vocabulary, and both local and cloud ASR paths.</p>
+                  <p class="meta">1,931 stars · MIT License · latest v1.3.4-tauri (2026-05-22)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: macOS and Windows; hotkey; AI-polished text; insert at cursor; clipboard fallback; cloud ASR via Volcengine/OpenAI Whisper-compatible/Apple Speech; local ASR via Qwen3-ASR and Windows Foundry Local Whisper.</li><li>README: polish providers Ark/DeepSeek/OpenAI/Doubao/Anthropic-compatible/custom; raw/light/structured/formal modes; translation hotkey; selection-ask QA panel; history, vocab, settings, hotwords.</li></ul>
+                    <p class="sources"><a href="https://x.com/feitian124/status/2061075098086658282" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="typeflux">
+                  <div class="card-head">
+                    <div>
+                      <h3>Typeflux</h3>
+                      <p class="kind">macOS local-first dictation and Ask Anything</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/mylxsw/typeflux" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/mylxsw/typeflux" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>macOS voice input with hold-Fn dictation and double-press Ask Anything. It combines local STT options with many cloud providers, custom personas, streaming preview, history, translation, and export.</p>
+                  <p class="meta">271 stars · GNU Affero General Public License v3.0</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: hold Fn to dictate, double press for Ask Anything, text into any macOS app, local-first/privacy-first, custom personas, multiple speech backends.</li><li>Local models include SenseVoice, FunASR, WhisperKit, Qwen3-ASR; cloud options include Alibaba, Doubao, Google, OpenAI, Groq, and more.</li></ul>
+                    <p class="sources"><a href="https://x.com/feitian124/status/2061075098086658282" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="type4me">
+                  <div class="card-head">
+                    <div>
+                      <h3>type4me</h3>
+                      <p class="kind">macOS voice input with many providers</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/joewongjc/type4me" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/joewongjc/type4me" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>macOS voice input with built-in local recognition, cloud providers, streaming recognition, prompt templates, hotwords/snippets, local LLM options, and history export.</p>
+                  <p class="meta">1,226 stars · MIT License · latest v1.9.3 (2026-04-26)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: built-in local recognition plus cloud providers; streaming recognition; text polish, prompt optimization, translation, custom templates; Ollama local LLM; hotwords/snippet replacements; history export.</li><li>Local version mentions SenseVoice and Qwen3-ASR; architecture lists 13 LLM providers.</li></ul>
+                    <p class="sources"><a href="https://x.com/feitian124/status/2061075098086658282" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="input0">
+                  <div class="card-head">
+                    <div>
+                      <h3>input0</h3>
+                      <p class="kind">macOS voice input</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://input0.com" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/10xChengTu/input0" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>macOS voice input: hold a hotkey, transcribe locally, refine with LLM, and auto-paste. License metadata is &#x27;Other&#x27;, so treat it as public-source/source-available rather than cleanly OSI-open.</p>
+                  <p class="meta">266 stars · Other · latest v0.6.1 (2026-05-28)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>GitHub metadata description: hold a hotkey to record, release to transcribe locally via STT, refine with LLM, and auto-paste into the active text field.</li><li>README/repo includes app flow around local STT, LLM refinement, history, custom words, and macOS integration.</li></ul>
+                    <p class="sources"><a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="speed-of-sound">
+                  <div class="card-head">
+                    <div>
+                      <h3>Speed of Sound</h3>
+                      <p class="kind">Linux desktop voice typing</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/zugaldia/speedofsound" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/zugaldia/speedofsound" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>A Linux-first voice typing app with offline local models, direct typing into apps, tray/global shortcut support, optional LLM polishing, and custom context/vocabulary.</p>
+                  <p class="meta">144 stars · MIT License · latest v0.14.0 (2026-05-09)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: Linux desktop voice typing, offline transcription via Whisper/Parakeet/Canary and other models, global shortcut/system tray/button, X11/Wayland portals, multi-language.</li><li>Optional LLM polishing via Anthropic/Google/OpenAI or self-hosted vLLM/Ollama/llama.cpp; supports custom context/vocab.</li></ul>
+                    <p class="sources"><a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="mofa-ime">
+                  <div class="card-head">
+                    <div>
+                      <h3>MoFA-IME</h3>
+                      <p class="kind">macOS local voice input method</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/BH3GEI/MoFA-IME" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/BH3GEI/MoFA-IME" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>macOS resident voice input: hold Fn, locally transcribe, optionally polish with local LLM, and write into the current input field. It also includes model management and history/clipboard utilities.</p>
+                  <p class="meta">4 stars · Apache License 2.0 · latest 0.3.0 (2026-02-23)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: hold fn to local transcribe, optional local LLM polish, writes into input field, global hotkey through CGEventTap, menu bar, floating UI, history window.</li><li>Local chain: Whisper ASR and Qwen GGUF through llama.cpp FFI; model management GUI and clipboard manager.</li></ul>
+                    <p class="sources"><a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="voice2type">
+                  <div class="card-head">
+                    <div>
+                      <h3>VOICE2TYPE</h3>
+                      <p class="kind">Windows tray voice input</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/guchang233/VOICE2TYPE" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/guchang233/VOICE2TYPE" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Windows tray voice input with hotkey/toggle modes, clipboard paste or keyboard injection, Groq/SiliconFlow/local Whisper engines, and experimental real-time subtitles.</p>
+                  <p class="meta">38 stars · MIT License · latest v0.0.51-the-last-pure-vision (2026-05-26)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: global hotkey, hold-to-talk/toggle, clipboard paste/keyboard injection, SiliconFlow/Groq/local Whisper, filtering punctuation/emoji, re-paste last, autostart/update/logs.</li><li>Experimental real-time subtitles from speaker/mic audio and bilingual subtitles through LLM providers.</li></ul>
+                    <p class="sources"><a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="whisp">
+                  <div class="card-head">
+                    <div>
+                      <h3>Whisp</h3>
+                      <p class="kind">macOS local Kyutai dictation</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/ahtavarasmus/whisp" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/ahtavarasmus/whisp" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Small macOS push-to-talk app that runs locally on Apple Silicon using Kyutai STT via MLX. It is privacy-focused but intentionally minimal compared with the feature-heavy alternatives.</p>
+                  <p class="meta">0 stars</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: hold Fn, locally on Apple Silicon using Kyutai STT through MLX, menu bar, no cloud, macOS 13+, Apple Silicon, roughly 3 GB model.</li></ul>
+                    <p class="sources"><a href="https://x.com/ahtavarasm_us/status/2061084734717878495" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="whispy">
+                  <div class="card-head">
+                    <div>
+                      <h3>whispy</h3>
+                      <p class="kind">Serverless Groq dictation</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/vivekupasani/whispy" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/vivekupasani/whispy" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>A simple serverless dictation app for macOS and Windows using Groq Whisper Large v3, optional OpenAI cleanup, hotkeys, auto-paste, and tray mode. The author explicitly said it does not support local models.</p>
+                  <p class="meta">2 stars</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: Groq Whisper Large v3, optional OpenAI cleanup, hotkeys, auto-paste, tray, Windows/macOS.</li><li>Thread reply from author: it does not support local models.</li></ul>
+                    <p class="sources"><a href="https://x.com/v1vekupasani/status/2060997000175480910" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="invoke">
+                  <div class="card-head">
+                    <div>
+                      <h3>Invoke</h3>
+                      <p class="kind">Voice command layer</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://invoke.maazx.dev/" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/somewherelostt/Invoke" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>More of a local-first voice command/action layer than a Wispr Flow clone. It maps speech to structured actions across apps using local STT/LLM plus Composio integrations.</p>
+                  <p class="meta">3 stars</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: desktop/Windows/Android voice command layer, natural speech to structured actions, local Whisper tiny STT, Qwen 3 0.6B through Ollama, Composio integrations for Gmail/GitHub/Slack/Calendar/Notion/Todoist/Docs/search.</li><li>Also includes writing cleanup, snippets, dictionary, style presets, privacy mode, Android voice bubble, Windows Tauri desktop.</li></ul>
+                    <p class="sources"><a href="https://x.com/Maaztwts/status/2061054284280783036" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="tmspeech">
+                  <div class="card-head">
+                    <div>
+                      <h3>TMSpeech</h3>
+                      <p class="kind">Windows real-time subtitles</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/jxlpzqc/TMSpeech" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/jxlpzqc/TMSpeech" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Windows real-time Chinese subtitle and meeting transcription tool. It is adjacent to dictation rather than a cursor-insertion replacement, but relevant for local meeting speech capture.</p>
+                  <p class="meta">1,332 stars · MIT License · latest v0.4.3 (2025-12-15)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: Windows realtime Chinese subtitles from system audio via WASAPI loopback, lyric-style subtitles, meeting live transcription, meeting minutes saved to file, sherpa-onnx streaming model.</li></ul>
+                    <p class="sources"><a href="https://x.com/feitian124/status/2061075098086658282" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="breezeapp">
+                  <div class="card-head">
+                    <div>
+                      <h3>BreezeApp</h3>
+                      <p class="kind">Mobile offline AI app</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/mtkresearch/BreezeApp" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/mtkresearch/BreezeApp" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Mobile offline AI platform for Android/iOS with speech-to-text among other modalities. Relevant to voice transcription, but not a desktop system-wide dictation app.</p>
+                  <p class="meta">221 stars · Apache License 2.0 · latest v2.0.0 (2025-08-05)</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: Android/iOS, offline speech-to-text, text-to-speech, chat, image QA, privacy/offline mobile AI platform.</li></ul>
+                    <p class="sources"><a href="https://x.com/feitian124/status/2061075098086658282" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="speech-to-clipboard">
+                  <div class="card-head">
+                    <div>
+                      <h3>Speech-to-clipboard</h3>
+                      <p class="kind">Linux speech-to-clipboard script</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/Bersek882/Speech-to-clipboard" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/Bersek882/Speech-to-clipboard" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>Small Linux script that records audio, sends it to ElevenLabs STT, cleans incidental text, and writes the result to the clipboard. Useful but much narrower than a full app.</p>
+                  <p class="meta">0 stars · MIT License</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>README: Linux script, speech to clipboard, ElevenLabs API, can be bound to a hotkey, includes lightweight cleanup; local model support would require modification.</li></ul>
+                    <p class="sources"><a href="https://x.com/The_Real_Bersek/status/2061104543480336385" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="shuo">
+                  <div class="card-head">
+                    <div>
+                      <h3>Shuo</h3>
+                      <p class="kind">Closed app, public website repo</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://github.com/shuo-us/shuo-website" target="_blank" rel="noopener noreferrer">site/docs</a></span><span><a href="https://github.com/shuo-us/shuo-website" target="_blank" rel="noopener noreferrer">repo</a></span></div>
+                  </div>
+                  <p>The tweet listed Shuo, but also said the app is work-in-progress and will not be open source in the near future. The cloned repo is only the website, so product claims are less inspectable.</p>
+                  <p class="meta">0 stars · Apache License 2.0</p>
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>Website README: professional local voice input method for macOS/Windows, local voice recognition, custom AI providers, auto-structuring, colloquial filtering, privacy.</li><li>Thread caveat: app itself is not expected to be open source soon.</li></ul>
+                    <p class="sources"><a href="https://x.com/feitian124/status/2061075020139667763" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                </div></section>
+<section><h2>Closed/reference suggestions</h2><div class="cards">
+                <article class="card" id="walkie">
+                  <div class="card-head">
+                    <div>
+                      <h3>Walkie</h3>
+                      <p class="kind">Closed-source desktop speech-to-text</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://walkie.b150.ai/" target="_blank" rel="noopener noreferrer">site/docs</a></span></div>
+                  </div>
+                  <p>Closed-source macOS/Windows desktop STT suggested in the thread. Official site describes fast cloud mode and local mode, multiple STT models, grammar cleanup, dictionary, snippets, task switching, translation, MCP connections, assistant mode, and history.</p>
+                  
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>Official page metadata: desktop speech-to-text with Fast Mode for cloud transcription and formatting, and Local Mode for fully on-device dictation; macOS and Windows.</li><li>Official embedded site copy referenced Whisper, Parakeet, Moonshine, SenseVoice, Breeze ASR, grammar fixing, filler removal, custom dictionary, snippets, translation, BYOK, MCP, and history.</li></ul>
+                    <p class="sources"><a href="https://x.com/theplebian456/status/2061087841367494934" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="voibe">
+                  <div class="card-head">
+                    <div>
+                      <h3>Voibe</h3>
+                      <p class="kind">Closed-source macOS voice input</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://www.getvoibe.com/" target="_blank" rel="noopener noreferrer">site/docs</a></span></div>
+                  </div>
+                  <p>Closed-source macOS option mentioned in the thread. Public materials describe local/offline private dictation with AI text enhancement and developer-oriented workflows, but source could not be inspected.</p>
+                  
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>Official site and comparison references describe a private/offline macOS dictation product with AI polish and developer modes.</li><li>No public repository found.</li></ul>
+                    <p class="sources"><a href="https://x.com/ayushtweetshere/status/2061076304410317223" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="superwhisper">
+                  <div class="card-head">
+                    <div>
+                      <h3>Superwhisper</h3>
+                      <p class="kind">Closed-source macOS/iOS dictation</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://superwhisper.com/docs/get-started/introduction" target="_blank" rel="noopener noreferrer">site/docs</a></span></div>
+                  </div>
+                  <p>Closed-source reference product. Useful benchmark for macOS/iOS dictation, local transcription, custom prompts, and app workflows, but not an open-source alternative.</p>
+                  
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>Official docs page fetched for product behavior; thread mentioned it as a non-OSS option.</li><li>No public source code found.</li></ul>
+                    <p class="sources"><a href="https://x.com/ignacio_ape/status/2061064316267233695" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="typeless">
+                  <div class="card-head">
+                    <div>
+                      <h3>Typeless</h3>
+                      <p class="kind">Closed-source voice typing product</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://www.typeless.com/" target="_blank" rel="noopener noreferrer">site/docs</a></span></div>
+                  </div>
+                  <p>Mentioned as a reference or requested open-source-like option. It is not public source in the material found, so it is included as a benchmark rather than a candidate OSS replacement.</p>
+                  
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>Official pages were fetched, but no public repository was found.</li><li>Thread comments framed it as a product to use or emulate, not as an open-source project.</li></ul>
+                    <p class="sources"><a href="https://x.com/GetAskClaw/status/2061078531497742443" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/yxinyu715/status/2061082260078792847" target="_blank" rel="noopener noreferrer">source 2</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="raycast-dictation">
+                  <div class="card-head">
+                    <div>
+                      <h3>Raycast Dictation</h3>
+                      <p class="kind">Feature inside Raycast</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://www.raycast.com/core-features/ai" target="_blank" rel="noopener noreferrer">site/docs</a></span></div>
+                  </div>
+                  <p>Suggested as an existing workflow inside Raycast rather than an open-source standalone replacement. Best treated as a benchmark for quick macOS productivity integration.</p>
+                  
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>Thread mention was direct but no open-source repository was found for the dictation feature.</li><li>Raycast AI is a macOS productivity product with voice/dictation-style workflows.</li></ul>
+                    <p class="sources"><a href="https://x.com/Neutrinopq/status/2061098279673421893" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                
+                <article class="card" id="macos-voice-control">
+                  <div class="card-head">
+                    <div>
+                      <h3>macOS Voice Control</h3>
+                      <p class="kind">Built-in OS accessibility feature</p>
+                    </div>
+                    <div class="pill-row"><span><a href="https://support.apple.com/guide/mac-help/use-voice-control-mh40719/mac" target="_blank" rel="noopener noreferrer">site/docs</a></span></div>
+                  </div>
+                  <p>Built-in accessibility/dictation option suggested as a baseline. It is not open-source and lacks modern AI cleanup, but it gives macOS users a no-install local-ish alternative.</p>
+                  
+                  <details>
+                    <summary>Evidence and source comments</summary>
+                    <ul><li>Apple support documentation describes Voice Control for macOS.</li><li>Thread mention framed it as the built-in alternative to try.</li></ul>
+                    <p class="sources"><a href="https://x.com/erfahrung/status/2061103529444749775" target="_blank" rel="noopener noreferrer">source 1</a></p>
+                  </details>
+                </article>
+                </div></section>
+    </section>
+
+    <section id="additional">
+      <h2>Additional mentions not fully comparable</h2>
+      <div class="mini-grid">
+            <article class="mini">
+              <h3>NVIDIA Parakeet v3</h3>
+              <p class="kind">Model/building block</p>
+              <p>Frequently mentioned as the local STT model to build on. It is not itself a full dictation app, but it appears in Handy, Muesli, MacParakeet, FluidVoice, OpenWhispr, Speed of Sound, and Walkie claims.</p>
+              <p class="sources"><a href="https://x.com/Abejith/status/2061044116893622524" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/dh1yaan/status/2061061923148382566" target="_blank" rel="noopener noreferrer">source 2</a> <a href="https://x.com/kalyandechiraju/status/2061063100661748163" target="_blank" rel="noopener noreferrer">source 3</a> <a href="https://x.com/aaryan_kakad/status/2061063949295231218" target="_blank" rel="noopener noreferrer">source 4</a></p>
+            </article>
+            
+            <article class="mini">
+              <h3>Dictify</h3>
+              <p class="kind">Unresolved public repo</p>
+              <p>The quote described an open-source macOS voice-to-text app, but the shortened link did not resolve to a public repository during this pass.</p>
+              <p class="sources"><a href="https://x.com/aleti_sunil/status/2061075482406187049" target="_blank" rel="noopener noreferrer">source 1</a></p>
+            </article>
+            
+            <article class="mini">
+              <h3>Maven</h3>
+              <p class="kind">Unresolved product/repo</p>
+              <p>Mentioned as a free open-source agent harness with native voice support. I could not identify a definitive public repo from the available thread context.</p>
+              <p class="sources"><a href="https://x.com/Qasim_Soomro/status/2061087833381622143" target="_blank" rel="noopener noreferrer">source 1</a></p>
+            </article>
+            
+            <article class="mini">
+              <h3>Codex Desktop STT</h3>
+              <p class="kind">Feature mention</p>
+              <p>Mentioned as a useful in-app speech-to-text experience, but I did not find public docs positioning it as a standalone/system-wide Wispr Flow replacement.</p>
+              <p class="sources"><a href="https://x.com/sriramkiron/status/2061068836175069477" target="_blank" rel="noopener noreferrer">source 1</a> <a href="https://x.com/ryan1yn/status/2061076471540752661" target="_blank" rel="noopener noreferrer">source 2</a></p>
+            </article>
+            
+            <article class="mini">
+              <h3>Cloudflare Workers DIY</h3>
+              <p class="kind">DIY idea</p>
+              <p>A suggestion to build a serverless DIY flow rather than use a packaged product.</p>
+              <p class="sources"><a href="https://x.com/paoloanzn/status/2061073795834634494" target="_blank" rel="noopener noreferrer">source 1</a></p>
+            </article>
+            
+            <article class="mini">
+              <h3>Private Groq script / &#x27;groq whisker&#x27;</h3>
+              <p class="kind">Private implementation</p>
+              <p>Mentioned as a private script/repo, so it is not comparable from public artifacts.</p>
+              <p class="sources"><a href="https://x.com/munawar2434/status/2061064874193747979" target="_blank" rel="noopener noreferrer">source 1</a></p>
+            </article>
+            </div>
+    </section>
+  </main>
+  <footer>
+    <p>Generated on 2026-05-31 from the captured X thread and public project artifacts. Product status can change quickly; repository metadata reflects the fetch made during this analysis pass.</p>
+  </footer>
+</body>
+</html>
